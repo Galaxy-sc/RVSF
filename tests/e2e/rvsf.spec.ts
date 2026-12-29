@@ -28,8 +28,8 @@ async function complete(page: Page, s: Record<"AF" | "CI" | "PI" | "OI" | "SD", 
 }
 
 test("opens the site, reaches the calculator and completes an assessment", async ({ page }) => {
-  const response = await page.goto("/");
-  expect(response!.headers()["content-security-policy"]).toContain("default-src 'self'");
+  await page.goto("/");
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content", /default-src 'self'/);
   await page.getByRole("link", { name: "Start an assessment" }).click();
   await page.getByLabel("Vulnerability title").fill("E2E finding");
   await complete(page, { AF: 4, CI: 4, PI: 0, OI: 2, SD: 0 });

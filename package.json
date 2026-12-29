@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "serve out",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -37,6 +37,7 @@
     "@types/react-dom": "^19.3.0",
     "ajv": "^8.21.0",
     "jsdom": "^31.3.0",
+    "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9",
     "vitest": "^5.1.2"

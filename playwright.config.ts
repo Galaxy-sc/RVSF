@@ -22,7 +22,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: "npx serve out -l 3100 -L",
+    command: "npx --no-install serve out -l 3100 -L",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
     timeout: 30_000,

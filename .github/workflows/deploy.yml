@@ -4,19 +4,6 @@ name: RVSF Deploy
 on:
   push:
     branches: [main]
-    paths:
-      - "src/**"
-      - "public/**"
-      - "docs/**"
-      - "specification/**"
-      - "tests/**"
-      - ".github/workflows/rvsf-deploy.yml"
-      - "package.json"
-      - "package-lock.json"
-      - "next.config.ts"
-      - "tsconfig.json"
-      - "postcss.config.mjs"
-      - "playwright.config.ts"
   workflow_dispatch:
 
 permissions:

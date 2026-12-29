@@ -4,7 +4,9 @@
 
 RVSF assesses the severity and consequences of security vulnerabilities affecting robots. A vulnerability that gives root on a small consumer robot should not automatically carry the same physical risk as one that commands a humanoid or an industrial arm.
 
-It is an independent framework with its own method, engine and data format, not a CVSS extension. It currently lives inside the OWASP Robotics Security Testing Guide repository and is self-contained in this folder so that it can be moved out later.
+It is an independent framework with its own method, engine and data format, not a CVSS extension. It was started inside the OWASP Robotics Security Testing Guide repository and now lives here.
+
+**Live site:** <https://galaxy-sc.github.io/RVSF/>
 
 ## Objectives
 
@@ -33,6 +35,7 @@ It is an independent framework with its own method, engine and data format, not 
 Requires Node.js 22.12 or later.
 
 ```bash
+git clone https://github.com/Galaxy-sc/RVSF.git
 cd RVSF
 npm install
 npm run dev        # http://localhost:3000
@@ -41,9 +44,11 @@ npm run dev        # http://localhost:3000
 Production:
 
 ```bash
-npm run build
-npm start
+npm run build      # static site in out/
+npm start          # serves out/
 ```
+
+Every push to `main` is tested and deployed to GitHub Pages. Enable it once under **Settings → Pages → Source → GitHub Actions**.
 
 Next.js collects anonymous build telemetry by default. Run `npx next telemetry disable` to turn it off.
 
@@ -52,7 +57,7 @@ Next.js collects anonymous build telemetry by default. Run `npx next telemetry d
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Development server |
-| `npm run build`, `npm start` | Production build and server |
+| `npm run build`, `npm start` | Static build and local server |
 | `npm run typecheck` | TypeScript checks |
 | `npm test` | Unit and integration tests (Vitest) |
 | `npm run test:e2e` | Browser tests (Playwright); run `npm run build` first |
@@ -99,7 +104,7 @@ tests/           unit, integration, end-to-end
 
 - Imported files are size-limited, parsed as data, and validated against a strict schema. Unknown and prototype-related keys are rejected.
 - Text is rendered through React escaping. Only `http` and `https` evidence references become links.
-- Security headers, including a Content Security Policy, are set in `next.config.ts`. The policy allows inline scripts because Next.js hydration needs them on static pages.
+- A Content Security Policy is set with a meta tag in `src/app/layout.tsx`, because GitHub Pages cannot send custom headers. It allows inline scripts because Next.js hydration needs them.
 - Saved assessments are **unencrypted** in browser storage. Do not save sensitive findings on shared machines.
 
 ## Current limitations
@@ -125,4 +130,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-The software in this folder is licensed under [Apache License 2.0](LICENSE). The rest of the repository is CC BY-SA 4.0; the RVSF text in `docs/` and `specification/` may also be used under CC BY-SA 4.0. The project leaders should confirm this choice before release.
+The software is licensed under [Apache License 2.0](LICENSE). The RVSF text in `docs/` and `specification/` may also be used under CC BY-SA 4.0.

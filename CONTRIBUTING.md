@@ -12,7 +12,6 @@ RVSF is experimental and needs scrutiny more than features.
 ## Development
 
 ```bash
-cd RVSF
 npm install
 npm run dev
 ```
@@ -26,4 +25,4 @@ Before opening a pull request, run `npm run check`.
 - Changing a data field means bumping the schema version, then running `npm run schema`. Add a migration for older files.
 - Do not add network calls or analytics. Assessment data stays in the browser.
 - Never include real, unpublished vulnerability details in examples, tests or issues.
-- Markdown must pass the repository's markdownlint configuration.
+- Markdown must pass standard markdownlint rules.

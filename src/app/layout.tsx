@@ -8,9 +8,18 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#101214" };
 
+// GitHub Pages cannot send custom headers, so the policy is a meta tag.
+// Inline scripts are needed for Next.js hydration on static pages.
+const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      {process.env.NODE_ENV === "production" && (
+        <head>
+          <meta httpEquiv="Content-Security-Policy" content={csp} />
+        </head>
+      )}
       <body className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">{children}</main>
