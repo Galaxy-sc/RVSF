@@ -1,4 +1,4 @@
-name: RVSF
+name: CPSF
 
 on:
   pull_request:

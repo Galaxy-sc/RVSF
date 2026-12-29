@@ -1,6 +1,6 @@
-# Contributing to RVSF
+# Contributing to CPSF
 
-RVSF is experimental and needs scrutiny more than features.
+CPSF is experimental and needs scrutiny more than features.
 
 ## Useful contributions
 
@@ -20,9 +20,6 @@ Before opening a pull request, run `npm run check`.
 
 ## Rules
 
-- Scoring logic lives in `src/core` and must not import React or browser APIs.
-- Do not change the formula, weights, levels or boundaries without bumping the methodology version and updating the specification, documentation, changelog and tests.
-- Changing a data field means bumping the schema version, then running `npm run schema`. Add a migration for older files.
-- Do not add network calls or analytics. Assessment data stays in the browser.
-- Never include real, unpublished vulnerability details in examples, tests or issues.
-- Markdown must pass standard markdownlint rules.
+- Scoring lives in `src/core/cps.ts`. A table change needs a new version, plus docs and tests.
+- No network calls or analytics.
+- Never include real, unpublished vulnerability details.

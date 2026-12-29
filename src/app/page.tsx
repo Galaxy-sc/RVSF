@@ -1,15 +1,11 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
-import { DIMENSIONS } from "@/core/scoring/scales";
-import { DIMENSION_IDS } from "@/core/types/assessment";
+import { AXES, AXIS } from "@/core/cps";
 
 const PROCESS = [
-  ["Describe the flaw", "Record the vulnerability and the concrete exploitation path."],
-  ["Profile the robot", "Physical characteristics, environment, human exposure, safety architecture. Unknown is a valid answer."],
-  ["Trace reachability", "Establish whether anything that moves can actually be reached."],
-  ["Score five dimensions", "Choose each level yourself and record why."],
-  ["Read two results", "An Impact Score out of 100 with a severity band, and Attack Feasibility on its own."],
+  ["Describe the cause", "An attack with its exploitability, or a non-malicious failure."],
+  ["Rate Physical Impact", "Human, property, environment and operations, without safeguards."],
+  ["Add the context", "Evidence, exposure or trigger, and verified barriers give Risk."],
 ];
 
 export default function Home() {
@@ -17,11 +13,11 @@ export default function Home() {
     <div className="wrap">
       <section className="grid gap-8 border-b border-line py-12 md:grid-cols-[1fr_auto] md:py-20">
         <div className="max-w-2xl">
-          <p className="eyebrow">Robotic Vulnerability Severity Framework</p>
+          <p className="eyebrow">Cyber-Physical Severity Framework</p>
           <h1 className="h1 mt-3">A root shell is not the same thing as a moving arm.</h1>
-          <p className="mt-4 text-lg text-muted">RVSF assesses security vulnerabilities in robotic systems by what an attacker can actually reach: digital compromise, physical consequence, operational disruption and damage to safety protections, each scored on its own.</p>
+          <p className="mt-4 text-lg text-muted">CPSF assesses vulnerabilities and failures in robots, IoT, industrial, medical and other cyber-physical systems, keeping Exploitability, Physical Impact and Risk separate.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/calculator" className="btn btn-primary">Start an assessment <ArrowRight size={16} /></Link>
+            <Link href="/calculator" className="btn btn-primary">Start an assessment →</Link>
             <Link href="/methodology" className="btn">Methodology</Link>
             <Link href="/documentation" className="btn">Documentation</Link>
           </div>
@@ -30,24 +26,13 @@ export default function Home() {
       </section>
 
       <section className="py-10">
-        <h2 className="h2">What RVSF measures</h2>
-        <p className="mt-2 max-w-3xl text-muted">Five dimensions, each from 0 to 4. Four of them form the Impact Score; Attack Feasibility stays separate so that “easy to exploit” is never mistaken for “dangerous”.</p>
-        <table className="mt-5 w-full text-sm">
-          <tbody>
-            {DIMENSION_IDS.map((id) => (
-              <tr key={id} className="border-t border-line align-top">
-                <th scope="row" className={`w-14 py-3 text-left font-mono ${id === "AF" ? "text-af" : "text-accent"}`}>{id}</th>
-                <td className="py-3 pr-4 font-medium sm:w-56">{DIMENSIONS[id].name}</td>
-                <td className="py-3 text-muted">{DIMENSIONS[id].question}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <h2 className="h2">What CPSF measures</h2>
+        <ul className="mt-4 text-sm">{AXES.map((a) => <li key={a} className="border-t border-line py-3"><b>{AXIS[a].name}</b></li>)}</ul>
       </section>
 
       <section className="border-t border-line py-10">
         <h2 className="h2">How scoring works</h2>
-        <ol className="mt-5 grid gap-px bg-line md:grid-cols-5">
+        <ol className="mt-5 grid gap-px bg-line md:grid-cols-3">
           {PROCESS.map(([title, text], i) => (
             <li key={title} className="bg-bg py-4 md:px-4">
               <p className="font-mono text-accent">{String(i + 1).padStart(2, "0")}</p>
@@ -56,8 +41,7 @@ export default function Home() {
             </li>
           ))}
         </ol>
-        <p className="panel mt-6 overflow-x-auto font-mono text-sm">I = 25 × (0.15·CI + 0.35·PI + 0.20·OI + 0.30·SD)</p>
-        <p className="hint">The weights and severity boundaries are experimental and have not been validated.</p>
+        <p className="hint">Experimental and not validated.</p>
       </section>
     </div>
   );

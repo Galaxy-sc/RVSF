@@ -1,36 +1,12 @@
-# RVSF: Robotic Vulnerability Severity Framework
+# CPSF: Cyber-Physical Severity Framework
 
-> **Provisional and experimental.** RVSF is not validated, standardized, or an official OWASP standard. Do not use it as the sole basis for a safety or release decision.
+> **Experimental.** Not validated, calibrated or reviewed by independent experts. Not an official OWASP standard.
 
-RVSF assesses the severity and consequences of security vulnerabilities affecting robots. A vulnerability that gives root on a small consumer robot should not automatically carry the same physical risk as one that commands a humanoid or an industrial arm.
+CPSF assesses vulnerabilities and non-malicious failures in cyber-physical systems as three separate results: **Exploitability**, **Physical Impact** and **Risk**. The rules are in [docs/01-method.md](docs/01-method.md). It was formerly RVSF and was started inside the OWASP Robotics Security Testing Guide repository.
 
-It is an independent framework with its own method, engine and data format, not a CVSS extension. It was started inside the OWASP Robotics Security Testing Guide repository and now lives here.
+**Live site:** <https://galaxy-sc.github.io/RVSF/> (updated from `main`)
 
-**Live site:** <https://galaxy-sc.github.io/RVSF/>
-
-## Objectives
-
-- Keep attack feasibility, cybersecurity, physical, operational and safety consequences distinct.
-- Make the exploitation path and reachable components explicit.
-- Accept unknown values instead of forcing guesses.
-- Produce deterministic, explainable, portable results.
-
-## Features
-
-- Guided eight-step calculator with live scores, tooltips, justifications and evidence references.
-- Robot context profile covering physical traits, environment, human exposure and safety architecture.
-- Results view with a five-axis chart, per-dimension reasons, point breakdown and consistency checks.
-- Versioned JSON import and export with strict validation.
-- PDF report, print view and copyable summary.
-- Explicit local saving. No accounts, backend or third-party requests.
-
-## Screenshots
-
-![Results view](public/images/results.png)
-
-![Calculator](public/images/calculator.png)
-
-## Installation
+## Install and develop
 
 Requires Node.js 22.12 or later.
 
@@ -38,96 +14,59 @@ Requires Node.js 22.12 or later.
 git clone https://github.com/Galaxy-sc/RVSF.git
 cd RVSF
 npm install
-npm run dev        # http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
 
-Production:
+## Build and test
 
 ```bash
-npm run build      # static site in out/
-npm start          # serves out/
+npm run typecheck
+npm test             # unit tests
+npm run build        # static site in out/
+npm start            # serves out/
+npx playwright install chromium
+npm run test:e2e     # needs a build first
+npm run check        # typecheck, unit tests, build, browser test
 ```
 
-Every push to `main` is tested and deployed to GitHub Pages. Enable it once under **Settings → Pages → Source → GitHub Actions**.
+Every push to `main` is tested and deployed with GitHub Pages (**Settings → Pages → Source → GitHub Actions**). For a local build of the Pages version, set `GITHUB_PAGES=true` and `PAGES_BASE_PATH=/RVSF`.
 
-Next.js collects anonymous build telemetry by default. Run `npx next telemetry disable` to turn it off.
+## Project structure
 
-## Commands
-
-| Command | Purpose |
+| Path | Contents |
 |---|---|
-| `npm run dev` | Development server |
-| `npm run build`, `npm start` | Static build and local server |
-| `npm run typecheck` | TypeScript checks |
-| `npm test` | Unit and integration tests (Vitest) |
-| `npm run test:e2e` | Browser tests (Playwright); run `npm run build` first |
-| `npm run schema` | Regenerate the JSON Schema after a data model change |
-| `npm run check` | All of the above checks in order |
+| `src/core/cps.ts` | Scoring tables, questions and evidence warning |
+| `src/core/cvss.ts` | CVSS vector validation |
+| `src/core/io.ts` | CPSF vector and JSON formats, record gaps |
+| `src/lib/report.ts` | PDF report and browser storage |
+| `src/components` | Calculator and layout |
+| `src/app` | Pages |
+| `src/data/scenarios.ts` | Example scenarios, also used as tests |
+| `tests` | Unit and browser tests |
 
-Playwright needs a browser once: `npx playwright install chromium`. To use an existing Chromium, set `CHROMIUM_PATH`.
+## Storage and privacy
 
-## Scoring overview
+The app has no backend and sends no assessment data anywhere. GitHub Pages, as the host, receives ordinary web requests.
 
-Five dimensions, each 0 to 4 or unknown: Attack Feasibility (AF), Cybersecurity Impact (CI), Physical Impact (PI), Operational Impact (OI) and Safety Degradation (SD).
+- **Saved assessments** are unencrypted in the browser's `localStorage`. They stay on that browser and device, and are lost if site data is cleared. Export JSON to keep a copy.
+- **Shared origin:** storage is per origin, not per path. Other sites published under `galaxy-sc.github.io` can read these saves.
+- **Links** carry the answers in the URL (not the notes), so they can appear in browser history and server logs.
+- **JSON and PDF files** contain your notes in plain text.
 
-```text
-I = 25 × (0.15 × CI + 0.35 × PI + 0.20 × OI + 0.30 × SD)
-```
+## Security considerations
 
-AF is reported separately and never enters I.
+Do not record unpublished vulnerability details, secrets or customer names on a shared or unmanaged computer. Anyone using the same browser profile can open saved assessments; delete them when finished, or do not use Save. Imported files and links are validated and their stored results are recomputed, but their notes are only as trustworthy as their author. The Content Security Policy is a meta tag and allows inline scripts, which Next.js needs.
 
-| Severity | Impact Score |
-|---|---|
-| None | exactly 0 |
-| Low | above 0 and below 20 |
-| Moderate | 20 to below 40 |
-| High | 40 to below 60 |
-| Critical | 60 to below 80 |
-| Severe | 80 to 100 |
+## Methodology limitations
 
-If any impact dimension is unknown, a range is shown and no severity is assigned. Full level definitions are in [docs](docs/03-scoring-dimensions.md) and the [specification](specification/v0.1.0.md).
-
-## Project layout
-
-```text
-src/core/        types, scoring engine, validation (no UI dependencies)
-src/lib/         calculator state, storage, report generation
-src/components/  calculator, dashboard, layout, ui
-src/app/         routes
-src/data/        examples, glossary
-docs/            documentation, rendered by the Documentation page
-specification/   written specification and JSON Schema
-tests/           unit, integration, end-to-end
-```
-
-## Security
-
-- Imported files are size-limited, parsed as data, and validated against a strict schema. Unknown and prototype-related keys are rejected.
-- Text is rendered through React escaping. Only `http` and `https` evidence references become links.
-- A Content Security Policy is set with a meta tag in `src/app/layout.tsx`, because GitHub Pages cannot send custom headers. It allows inline scripts because Next.js hydration needs them.
-- Saved assessments are **unencrypted** in browser storage. Do not save sensitive findings on shared machines.
-
-## Current limitations
-
-- The methodology is uncalibrated and inter-assessor agreement is unmeasured. See [limitations](docs/08-examples-and-limitations.md).
-- PDF fonts cover Western European characters only; other scripts appear as `?`. Use Print, then Save as PDF.
-- The interface is English only.
-- One assessment per file; no comparison or portfolio view.
-- Evidence is recorded as references; files are not attached.
-
-## Roadmap (not implemented)
-
-- Expert review and calibration of weights and boundaries.
-- Inter-assessor reliability study.
-- Guidance per robot category.
-- Unicode font embedding in PDF reports.
-- A command-line scorer built on `src/core`.
-- Links between RSTG test cases and RVSF assessments.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Thresholds, matrix cells and level definitions are judgements without independent validation.
+- "Verified barrier" rests on the analyst's word.
+- Counting AC, AT, PR and UI as barriers is a CPSF simplification, not a CVSS interpretation.
+- Exploitability does not feed Risk.
+- No known exploit is not proof that exploitation is unlikely.
+- Not a replacement for safety analysis, CVSS or penetration testing.
+- The PDF supports Latin text only. Files from RVSF 0.1 cannot be opened.
 
 ## License
 
-The software is licensed under [Apache License 2.0](LICENSE). The RVSF text in `docs/` and `specification/` may also be used under CC BY-SA 4.0.
+The software is licensed under [Apache License 2.0](LICENSE). The text in `docs/` may also be used under CC BY-SA 4.0.

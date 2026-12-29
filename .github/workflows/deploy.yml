@@ -1,5 +1,5 @@
 
-name: RVSF Deploy
+name: CPSF Deploy
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rvsf-pages
+  group: cpsf-pages
   cancel-in-progress: false
 
 env:

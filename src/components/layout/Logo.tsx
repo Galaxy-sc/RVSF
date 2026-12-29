@@ -1,4 +1,4 @@
-/** Five-sided mark: one vertex per assessment dimension. */
+/** The CPSF mark. */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">

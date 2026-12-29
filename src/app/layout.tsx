@@ -3,8 +3,8 @@ import { Header } from "@/components/layout/Header";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "RVSF — Robotic Vulnerability Severity Framework", template: "%s · RVSF" },
-  description: "Experimental framework for assessing the severity and consequences of robotic security vulnerabilities.",
+  title: { default: "CPSF: Cyber-Physical Severity Framework", template: "%s · CPSF" },
+  description: "Experimental framework for assessing the severity and consequences of cyber-physical vulnerabilities and failures.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#101214" };
 
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="flex-1">{children}</main>
         <footer className="no-print mt-16 border-t border-line py-6 text-xs text-muted">
-          <div className="wrap">RVSF methodology 0.1.0 is provisional and experimental. It is not a validated or standardized scoring system. Assessment data stays in your browser.</div>
+          <div className="wrap">CPSF 0.5 is provisional and experimental. It is not a validated or standardized scoring system. Assessment data stays in your browser.</div>
         </footer>
       </body>
     </html>

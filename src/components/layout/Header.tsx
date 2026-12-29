@@ -13,10 +13,10 @@ export function Header() {
   return (
     <header className="no-print border-b border-line bg-panel">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="RVSF home">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="CPSF home">
           <Logo />
-          <span className="font-mono text-lg font-bold tracking-[0.2em]">RVSF</span>
-          <span className="border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted">v0.1 experimental</span>
+          <span className="font-mono text-lg font-bold tracking-[0.2em]">CPSF</span>
+          <span className="border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted">v0.5 experimental</span>
         </Link>
         <nav aria-label="Main" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           {NAV.map(([href, label]) => (
