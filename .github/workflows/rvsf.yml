@@ -1,0 +1,29 @@
+name: RVSF
+
+on:
+  push:
+    branches: [main]
+    paths: ["RVSF/**", ".github/workflows/rvsf.yml"]
+  pull_request:
+    paths: ["RVSF/**", ".github/workflows/rvsf.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: RVSF
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
