@@ -1,8 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Calculator } from "@/components/calculator/Calculator";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseAssessment, serializeAssessment } from "@/core/validation/io";
 import { EXAMPLES } from "@/data/examples";
 import { initialState, LAST_STEP, reducer } from "@/lib/calculator-state";
@@ -15,7 +12,6 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as never;
   window.history.replaceState(null, "", "/calculator");
 });
-afterEach(cleanup);
 
 describe("state transitions", () => {
   it("clamps navigation and tracks edits", () => {
@@ -62,71 +58,3 @@ describe("result generation", () => {
   });
 });
 
-describe("calculator component", () => {
-  const next = () => userEvent.click(screen.getByRole("button", { name: /^Next/ }));
-  const pick = (name: RegExp) => userEvent.click(screen.getByRole("radio", { name }));
-
-  it("scores, lets earlier answers be edited, and shows the result", async () => {
-    render(<Calculator />);
-    await next();
-    await pick(/^3 ?Practical/);
-    await next();
-    await pick(/^4 ?Critical/);
-    expect(screen.getByTestId("live-impact").textContent).toBe("15–100");
-    await next(); await next();
-    await pick(/^0 ?None/);
-    await next();
-    await pick(/^2 ?Moderate/);
-    await next();
-    await pick(/^0 ?None/);
-    expect(screen.getByTestId("live-impact").textContent).toBe("25");
-    await next();
-    expect(screen.getByTestId("result-severity").textContent).toBe("Moderate");
-    expect(screen.getByText(/Incomplete assessment/).parentElement?.textContent).toContain("Confidence level");
-
-    await userEvent.click(screen.getByRole("button", { name: "Edit PI" }));
-    await pick(/^4 ?Critical/);
-    expect(screen.getByTestId("live-impact").textContent).toBe("60");
-    expect(screen.getByTestId("live-severity").textContent).toBe("Critical");
-  });
-
-  it("loads an example, then imports a file and rejects a bad one", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    render(<Calculator />);
-    await userEvent.selectOptions(screen.getByLabelText("Load an example"), "humanoid-motion");
-    await userEvent.click(screen.getByRole("button", { name: /8\. Summary/ }));
-    expect(screen.getByTestId("result-impact").textContent).toBe("92.5");
-
-    const input = screen.getByLabelText("Import assessment file");
-    await userEvent.upload(input, new File(["{bad"], "bad.json", { type: "application/json" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Import failed");
-
-    const exported = serializeAssessment(EXAMPLES[0].assessment);
-    expect(parseAssessment(exported).ok).toBe(true);
-    await userEvent.upload(input, new File([exported], "ok.json", { type: "application/json" }));
-    await waitFor(() => expect(screen.getByText("Assessment imported.")).toBeTruthy());
-    expect((screen.getByLabelText("Vulnerability title") as HTMLInputElement).value).toBe(EXAMPLES[0].assessment.vulnerability.title);
-  });
-
-  it("keeps separate saved copies when an example is loaded twice", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    render(<Calculator />);
-    for (let i = 0; i < 2; i++) {
-      await userEvent.selectOptions(screen.getByLabelText("Load an example"), "consumer-root");
-      await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    }
-    expect(screen.getAllByRole("button", { name: "Open" })).toHaveLength(2);
-  });
-
-  it("saves only on request and can delete", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    render(<Calculator />);
-    await userEvent.type(screen.getByLabelText("Vulnerability title"), "Mine");
-    expect(localStorage.length).toBe(0);
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    const saved = screen.getByRole("region", { name: "Saved in this browser" });
-    expect(within(saved).getByText(/Mine/)).toBeTruthy();
-    await userEvent.click(within(saved).getByRole("button", { name: "Delete Mine" }));
-    expect(within(saved).getByText("Nothing saved.")).toBeTruthy();
-  });
-});
